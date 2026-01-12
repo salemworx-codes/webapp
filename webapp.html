@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>anywork — Your Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    @keyframes typingPulse {
+      0%, 60%, 100% { opacity: 0.3; transform: scale(1); }
+      30% { opacity: 1; transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function AnyworkWebApp() {
+      const [darkMode, setDarkMode] = useState(false);
+      const [activeTab, setActiveTab] = useState('chat');
+      const [messages, setMessages] = useState([
+        { id: 1, sender: 'em', text: "Good morning! Just a reminder — your car registration expires next week. Want me to handle the renewal?", time: '9:15 AM', date: 'Today' },
+        { id: 2, sender: 'user', text: "Yes please! That would be great", time: '9:32 AM', date: 'Today' },
+        { id: 3, sender: 'em', text: "On it. I'll need the vehicle papers from you — can you send a photo? I'll handle everything else including the VIO office queue.", time: '9:33 AM', date: 'Today' },
+        { id: 4, sender: 'user', text: "Sending now 📎", time: '9:45 AM', date: 'Today' },
+        { id: 5, sender: 'em', text: "Got it! I'll have this sorted by Thursday. You'll get a confirmation once it's done. Anything else on your mind today?", time: '9:46 AM', date: 'Today' },
+      ]);
+      const [inputValue, setInputValue] = useState('');
+      const [isTyping, setIsTyping] = useState(false);
+      const messagesEndRef = useRef(null);
+
+      const tasks = [
+        { id: 1, title: 'Car Registration Renewal', status: 'in-progress', em: 'Adaeze', date: 'Jan 12', eta: 'Jan 16' },
+        { id: 2, title: 'DSTV Subscription', status: 'completed', em: 'Adaeze', date: 'Jan 8', completedDate: 'Jan 8' },
+        { id: 3, title: "Pharmacy Pickup - Mom's Medication", status: 'completed', em: 'Adaeze', date: 'Jan 5', completedDate: 'Jan 5' },
+        { id: 4, title: 'Generator Servicing', status: 'completed', em: 'Adaeze', date: 'Dec 28', completedDate: 'Dec 30' },
+        { id: 5, title: 'NEPA Bill Payment', status: 'completed', em: 'Adaeze', date: 'Dec 20', completedDate: 'Dec 20' },
+      ];
+
+      const quickActions = [
+        { icon: '🚗', label: 'Car & Vehicle', examples: 'Papers, servicing, fuel' },
+        { icon: '💊', label: 'Health & Pharmacy', examples: 'Prescriptions, checkups' },
+        { icon: '🏠', label: 'Home & Bills', examples: 'NEPA, DSTV, repairs' },
+        { icon: '🛒', label: 'Shopping', examples: 'Groceries, supplies' },
+        { icon: '📄', label: 'Documents', examples: 'Applications, renewals' },
+        { icon: '✨', label: 'Something Else', examples: 'Just tell me' },
+      ];
+
+      const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      useEffect(() => {
+        scrollToBottom();
+      }, [messages]);
+
+      const handleSend = () => {
+        if (!inputValue.trim()) return;
+        
+        const newMessage = {
+          id: messages.length + 1,
+          sender: 'user',
+          text: inputValue,
+          time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+          date: 'Today'
+        };
+        
+        setMessages([...messages, newMessage]);
+        setInputValue('');
+        setIsTyping(true);
+        
+        setTimeout(() => {
+          setIsTyping(false);
+          setMessages(prev => [...prev, {
+            id: prev.length + 1,
+            sender: 'em',
+            text: "Noted! I'll look into this right away and get back to you with an update.",
+            time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+            date: 'Today'
+          }]);
+        }, 2000);
+      };
+
+      const handleQuickAction = (action) => {
+        setActiveTab('chat');
+        setInputValue(`I need help with ${action.label.toLowerCase()}...`);
+      };
+
+      const theme = {
+        bg: darkMode ? '#0D0D0D' : '#FAFAF9',
+        bgSecondary: darkMode ? '#1A1A1A' : '#FFFFFF',
+        bgTertiary: darkMode ? '#262626' : '#F5F5F4',
+        text: darkMode ? '#FAFAF9' : '#1C1917',
+        textSecondary: darkMode ? '#A8A29E' : '#78716C',
+        textMuted: darkMode ? '#57534E' : '#D6D3D1',
+        border: darkMode ? '#2E2E2E' : '#E7E5E4',
+        accent: '#EA580C',
+        accentLight: darkMode ? '#7C2D12' : '#FED7AA',
+        emBubble: darkMode ? '#1F1F1F' : '#FFFFFF',
+        userBubble: '#EA580C',
+        success: '#22C55E',
+        cardHover: darkMode ? '#222222' : '#F5F5F4',
+      };
+
+      const styles = {
+        container: {
+          minHeight: '100vh',
+          backgroundColor: theme.bg,
+          color: theme.text,
+          fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+          transition: 'all 0.3s ease',
+        },
+        header: {
+          position: 'sticky',
+          top: 0,
+          zIndex: 50,
+          backgroundColor: theme.bgSecondary,
+          borderBottom: `1px solid ${theme.border}`,
+          padding: '16px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        },
+        logo: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          fontSize: '20px',
+          fontWeight: '600',
+          letterSpacing: '-0.02em',
+        },
+        logoMark: {
+          color: theme.accent,
+          fontSize: '24px',
+        },
+        headerRight: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+        },
+        themeToggle: {
+          width: '44px',
+          height: '44px',
+          borderRadius: '12px',
+          border: `1px solid ${theme.border}`,
+          backgroundColor: theme.bgTertiary,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          fontSize: '18px',
+          transition: 'all 0.2s ease',
+        },
+        profileButton: {
+          width: '40px',
+          height: '40px',
+          borderRadius: '50%',
+          backgroundColor: theme.accent,
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: '600',
+          fontSize: '14px',
+          cursor: 'pointer',
+        },
+        main: {
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '24px',
+          display: 'grid',
+          gridTemplateColumns: '320px 1fr',
+          gap: '24px',
+          minHeight: 'calc(100vh - 77px)',
+        },
+        sidebar: {
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+        },
+        emCard: {
+          backgroundColor: theme.bgSecondary,
+          borderRadius: '20px',
+          padding: '24px',
+          border: `1px solid ${theme.border}`,
+        },
+        emHeader: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
+          marginBottom: '20px',
+        },
+        emAvatar: {
+          width: '56px',
+          height: '56px',
+          borderRadius: '16px',
+          backgroundColor: theme.accentLight,
+          color: theme.accent,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: '700',
+          fontSize: '18px',
+        },
+        emInfo: {
+          flex: 1,
+        },
+        emName: {
+          fontWeight: '600',
+          fontSize: '16px',
+          marginBottom: '2px',
+        },
+        emRole: {
+          fontSize: '13px',
+          color: theme.textSecondary,
+        },
+        emOnline: {
+          width: '10px',
+          height: '10px',
+          borderRadius: '50%',
+          backgroundColor: theme.success,
+        },
+        emStats: {
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '12px',
+        },
+        emStat: {
+          backgroundColor: theme.bgTertiary,
+          borderRadius: '12px',
+          padding: '12px',
+          textAlign: 'center',
+        },
+        emStatValue: {
+          fontWeight: '700',
+          fontSize: '20px',
+          color: theme.accent,
+        },
+        emStatLabel: {
+          fontSize: '11px',
+          color: theme.textSecondary,
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          marginTop: '2px',
+        },
+        navTabs: {
+          display: 'flex',
+          gap: '8px',
+          backgroundColor: theme.bgSecondary,
+          borderRadius: '16px',
+          padding: '8px',
+          border: `1px solid ${theme.border}`,
+        },
+        navTab: {
+          flex: 1,
+          padding: '12px 16px',
+          borderRadius: '10px',
+          border: 'none',
+          backgroundColor: 'transparent',
+          color: theme.textSecondary,
+          fontSize: '14px',
+          fontWeight: '500',
+          cursor: 'pointer',
+          transition: 'all 0.2s ease',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+        },
+        navTabActive: {
+          backgroundColor: theme.accent,
+          color: 'white',
+        },
+        quickActionsCard: {
+          backgroundColor: theme.bgSecondary,
+          borderRadius: '20px',
+          padding: '20px',
+          border: `1px solid ${theme.border}`,
+        },
+        quickActionsTitle: {
+          fontSize: '13px',
+          fontWeight: '600',
+          color: theme.textSecondary,
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          marginBottom: '16px',
+        },
+        quickActionsGrid: {
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '10px',
+        },
+        quickActionBtn: {
+          backgroundColor: theme.bgTertiary,
+          border: `1px solid ${theme.border}`,
+          borderRadius: '12px',
+          padding: '14px 12px',
+          cursor: 'pointer',
+          textAlign: 'left',
+          transition: 'all 0.2s ease',
+          color: theme.text,
+        },
+        quickActionIcon: {
+          fontSize: '20px',
+          marginBottom: '6px',
+        },
+        quickActionLabel: {
+          fontSize: '13px',
+          fontWeight: '600',
+          marginBottom: '2px',
+        },
+        quickActionExamples: {
+          fontSize: '11px',
+          color: theme.textSecondary,
+        },
+        contentArea: {
+          backgroundColor: theme.bgSecondary,
+          borderRadius: '24px',
+          border: `1px solid ${theme.border}`,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+        },
+        chatHeader: {
+          padding: '20px 24px',
+          borderBottom: `1px solid ${theme.border}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        },
+        chatTitle: {
+          fontWeight: '600',
+          fontSize: '16px',
+        },
+        chatSubtitle: {
+          fontSize: '13px',
+          color: theme.textSecondary,
+          marginTop: '2px',
+        },
+        messagesArea: {
+          flex: 1,
+          padding: '24px',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        },
+        messageRow: {
+          display: 'flex',
+          gap: '12px',
+          maxWidth: '75%',
+        },
+        messageRowUser: {
+          alignSelf: 'flex-end',
+          flexDirection: 'row-reverse',
+        },
+        messageAvatar: {
+          width: '36px',
+          height: '36px',
+          borderRadius: '12px',
+          backgroundColor: theme.accentLight,
+          color: theme.accent,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: '600',
+          fontSize: '12px',
+          flexShrink: 0,
+        },
+        messageBubble: {
+          backgroundColor: theme.emBubble,
+          border: `1px solid ${theme.border}`,
+          borderRadius: '18px',
+          borderTopLeftRadius: '4px',
+          padding: '14px 18px',
+          fontSize: '14px',
+          lineHeight: '1.5',
+        },
+        messageBubbleUser: {
+          backgroundColor: theme.userBubble,
+          color: 'white',
+          border: 'none',
+          borderTopLeftRadius: '18px',
+          borderTopRightRadius: '4px',
+        },
+        messageTime: {
+          fontSize: '11px',
+          color: theme.textMuted,
+          marginTop: '6px',
+        },
+        typingIndicator: {
+          display: 'flex',
+          gap: '4px',
+          padding: '12px 16px',
+        },
+        typingDot: {
+          width: '8px',
+          height: '8px',
+          borderRadius: '50%',
+          backgroundColor: theme.textMuted,
+          animation: 'typingPulse 1.4s infinite',
+        },
+        inputArea: {
+          padding: '20px 24px',
+          borderTop: `1px solid ${theme.border}`,
+          display: 'flex',
+          gap: '12px',
+          alignItems: 'flex-end',
+        },
+        inputWrapper: {
+          flex: 1,
+          backgroundColor: theme.bgTertiary,
+          borderRadius: '16px',
+          border: `1px solid ${theme.border}`,
+          display: 'flex',
+          alignItems: 'center',
+          padding: '4px',
+        },
+        input: {
+          flex: 1,
+          border: 'none',
+          backgroundColor: 'transparent',
+          padding: '12px 16px',
+          fontSize: '14px',
+          color: theme.text,
+          outline: 'none',
+          resize: 'none',
+          fontFamily: 'inherit',
+        },
+        sendButton: {
+          width: '44px',
+          height: '44px',
+          borderRadius: '12px',
+          border: 'none',
+          backgroundColor: theme.accent,
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          fontSize: '18px',
+          transition: 'all 0.2s ease',
+        },
+        tasksHeader: {
+          padding: '20px 24px',
+          borderBottom: `1px solid ${theme.border}`,
+        },
+        tasksTitle: {
+          fontWeight: '600',
+          fontSize: '18px',
+          marginBottom: '4px',
+        },
+        tasksSubtitle: {
+          fontSize: '13px',
+          color: theme.textSecondary,
+        },
+        tasksList: {
+          flex: 1,
+          padding: '16px',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        },
+        taskCard: {
+          backgroundColor: theme.bgTertiary,
+          borderRadius: '16px',
+          padding: '18px 20px',
+          border: `1px solid ${theme.border}`,
+          cursor: 'pointer',
+          transition: 'all 0.2s ease',
+        },
+        taskHeader: {
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          marginBottom: '12px',
+        },
+        taskTitle: {
+          fontWeight: '600',
+          fontSize: '15px',
+          marginBottom: '4px',
+        },
+        taskDate: {
+          fontSize: '12px',
+          color: theme.textSecondary,
+        },
+        taskStatus: {
+          fontSize: '11px',
+          fontWeight: '600',
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          padding: '6px 10px',
+          borderRadius: '8px',
+        },
+        taskStatusInProgress: {
+          backgroundColor: theme.accentLight,
+          color: theme.accent,
+        },
+        taskStatusCompleted: {
+          backgroundColor: darkMode ? '#14532D' : '#DCFCE7',
+          color: theme.success,
+        },
+        taskFooter: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          fontSize: '12px',
+          color: theme.textSecondary,
+        },
+      };
+
+      return (
+        <div style={styles.container}>
+          <header style={styles.header}>
+            <div style={styles.logo}>
+              <span style={styles.logoMark}>●</span>
+              anywork
+            </div>
+            <div style={styles.headerRight}>
+              <button 
+                style={styles.themeToggle}
+                onClick={() => setDarkMode(!darkMode)}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
+              <div style={styles.profileButton}>TO</div>
+            </div>
+          </header>
+
+          <main style={styles.main}>
+            <aside style={styles.sidebar}>
+              <div style={styles.emCard}>
+                <div style={styles.emHeader}>
+                  <div style={styles.emAvatar}>AO</div>
+                  <div style={styles.emInfo}>
+                    <div style={styles.emName}>Adaeze Okonkwo</div>
+                    <div style={styles.emRole}>Your Errands Manager</div>
+                  </div>
+                  <div style={styles.emOnline} title="Online"></div>
+                </div>
+                <div style={styles.emStats}>
+                  <div style={styles.emStat}>
+                    <div style={styles.emStatValue}>47</div>
+                    <div style={styles.emStatLabel}>Tasks Done</div>
+                  </div>
+                  <div style={styles.emStat}>
+                    <div style={styles.emStatValue}>3mo</div>
+                    <div style={styles.emStatLabel}>Together</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={styles.navTabs}>
+                <button 
+                  style={{...styles.navTab, ...(activeTab === 'chat' ? styles.navTabActive : {})}}
+                  onClick={() => setActiveTab('chat')}
+                >
+                  💬 Chat
+                </button>
+                <button 
+                  style={{...styles.navTab, ...(activeTab === 'tasks' ? styles.navTabActive : {})}}
+                  onClick={() => setActiveTab('tasks')}
+                >
+                  📋 Tasks
+                </button>
+              </div>
+
+              <div style={styles.quickActionsCard}>
+                <div style={styles.quickActionsTitle}>Quick Actions</div>
+                <div style={styles.quickActionsGrid}>
+                  {quickActions.map((action, index) => (
+                    <button 
+                      key={index}
+                      style={styles.quickActionBtn}
+                      onClick={() => handleQuickAction(action)}
+                    >
+                      <div style={styles.quickActionIcon}>{action.icon}</div>
+                      <div style={styles.quickActionLabel}>{action.label}</div>
+                      <div style={styles.quickActionExamples}>{action.examples}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            <div style={styles.contentArea}>
+              {activeTab === 'chat' ? (
+                <>
+                  <div style={styles.chatHeader}>
+                    <div>
+                      <div style={styles.chatTitle}>Chat with Adaeze</div>
+                      <div style={styles.chatSubtitle}>Usually responds within 5 minutes</div>
+                    </div>
+                  </div>
+
+                  <div style={styles.messagesArea}>
+                    {messages.map((message) => (
+                      <div 
+                        key={message.id}
+                        style={{
+                          ...styles.messageRow,
+                          ...(message.sender === 'user' ? styles.messageRowUser : {})
+                        }}
+                      >
+                        {message.sender === 'em' && (
+                          <div style={styles.messageAvatar}>AO</div>
+                        )}
+                        <div>
+                          <div style={{
+                            ...styles.messageBubble,
+                            ...(message.sender === 'user' ? styles.messageBubbleUser : {})
+                          }}>
+                            {message.text}
+                          </div>
+                          <div style={{
+                            ...styles.messageTime,
+                            textAlign: message.sender === 'user' ? 'right' : 'left'
+                          }}>
+                            {message.time}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {isTyping && (
+                      <div style={styles.messageRow}>
+                        <div style={styles.messageAvatar}>AO</div>
+                        <div style={{...styles.messageBubble, padding: '14px 20px'}}>
+                          <div style={styles.typingIndicator}>
+                            <div style={{...styles.typingDot, animationDelay: '0s'}}></div>
+                            <div style={{...styles.typingDot, animationDelay: '0.2s'}}></div>
+                            <div style={{...styles.typingDot, animationDelay: '0.4s'}}></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  <div style={styles.inputArea}>
+                    <div style={styles.inputWrapper}>
+                      <input
+                        style={styles.input}
+                        placeholder="Type a message..."
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                      />
+                    </div>
+                    <button 
+                      style={{
+                        ...styles.sendButton,
+                        opacity: inputValue.trim() ? 1 : 0.5
+                      }}
+                      onClick={handleSend}
+                      disabled={!inputValue.trim()}
+                    >
+                      ➤
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={styles.tasksHeader}>
+                    <div style={styles.tasksTitle}>Your Tasks</div>
+                    <div style={styles.tasksSubtitle}>1 in progress · 4 completed this month</div>
+                  </div>
+
+                  <div style={styles.tasksList}>
+                    {tasks.map((task) => (
+                      <div 
+                        key={task.id}
+                        style={styles.taskCard}
+                      >
+                        <div style={styles.taskHeader}>
+                          <div>
+                            <div style={styles.taskTitle}>{task.title}</div>
+                            <div style={styles.taskDate}>Requested {task.date}</div>
+                          </div>
+                          <div style={{
+                            ...styles.taskStatus,
+                            ...(task.status === 'in-progress' ? styles.taskStatusInProgress : styles.taskStatusCompleted)
+                          }}>
+                            {task.status === 'in-progress' ? '● In Progress' : '✓ Done'}
+                          </div>
+                        </div>
+                        <div style={styles.taskFooter}>
+                          <span>Handled by {task.em}</span>
+                          {task.status === 'in-progress' ? (
+                            <span>· ETA: {task.eta}</span>
+                          ) : (
+                            <span>· Completed {task.completedDate}</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<AnyworkWebApp />);
+  </script>
+</body>
+</html>
